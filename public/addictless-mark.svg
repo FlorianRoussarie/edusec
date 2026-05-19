@@ -1,0 +1,8 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">AddictLess brand mark</title>
+  <desc id="desc">A calm geometric mark for the AddictLess project.</desc>
+  <rect width="160" height="160" rx="32" fill="#F8FAFC"/>
+  <path d="M80 24C102.091 24 120 41.9086 120 64C120 96 80 136 80 136C80 136 40 96 40 64C40 41.9086 57.9086 24 80 24Z" fill="#0F766E"/>
+  <path d="M62 69.5L74.5 82L99 57.5" stroke="#F7F3E8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="113" cy="48" r="13" fill="#D97706"/>
+</svg>
