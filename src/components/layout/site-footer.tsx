@@ -2,7 +2,7 @@ export function SiteFooter() {
   const columns = [
     {
       title: "Produit",
-      links: ["Parcours tabac", "Journal", "Statistiques", "Abonnements"],
+      links: ["Dashboard", "Journal", "Statistiques", "Abonnements"],
     },
     {
       title: "Communaute",
@@ -10,13 +10,17 @@ export function SiteFooter() {
     },
     {
       title: "Projet",
-      links: ["A propos", "Confidentialite", "Conditions", "Contact"],
+      links: ["Professionnels", "FAQ", "Confidentialite", "Contact"],
+    },
+    {
+      title: "Compte",
+      links: ["Connexion", "Inscription", "Mot de passe oublie", "Support"],
     },
   ];
 
   return (
     <footer className="border-t border-border bg-white/82">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:px-8">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1.3fr_repeat(4,1fr)] md:px-8">
         <div className="max-w-sm space-y-3">
           <p className="text-lg font-semibold text-ink-950">AddictLess</p>
           <p className="text-sm leading-6 text-ink-600">

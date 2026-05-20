@@ -3,10 +3,11 @@ import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 
 const navigation = [
-  { href: "#methode", label: "Methode" },
-  { href: "#parcours", label: "Parcours" },
-  { href: "#abonnements", label: "Abonnements" },
+  { href: "#fonctionnalites", label: "Fonctionnalites" },
+  { href: "#comment-ca-marche", label: "Methode" },
   { href: "#communaute", label: "Communaute" },
+  { href: "#professionnels", label: "Pros" },
+  { href: "#abonnements", label: "Abonnements" },
 ];
 
 export function SiteHeader() {
@@ -46,6 +47,12 @@ export function SiteHeader() {
             Connexion
           </Link>
           <Link
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-mist hover:text-ink-950 md:hidden"
+            href="/register"
+          >
+            Inscription
+          </Link>
+          <Link
             className={buttonStyles({
               className: "ml-1 hidden md:inline-flex",
               size: "sm",
@@ -61,9 +68,9 @@ export function SiteHeader() {
               size: "sm",
               variant: "primary",
             })}
-            href="#communaute"
+            href="/register"
           >
-            Rejoindre
+            Inscription
           </Link>
         </nav>
       </div>
