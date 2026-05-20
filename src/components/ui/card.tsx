@@ -6,7 +6,7 @@ type CardProps = HTMLAttributes<HTMLDivElement>;
 export function Card({ className, ...props }: CardProps) {
   return (
     <div
-      className={cn("rounded-lg border border-border bg-white p-4", className)}
+      className={cn("rounded-lg border border-border bg-white p-5", className)}
       {...props}
     />
   );
@@ -19,7 +19,7 @@ export function CardHeader({ className, ...props }: CardProps) {
 export function CardTitle({ className, ...props }: CardProps) {
   return (
     <h2
-      className={cn("text-base font-semibold text-ink-950", className)}
+      className={cn("text-lg font-semibold text-ink-950", className)}
       {...props}
     />
   );

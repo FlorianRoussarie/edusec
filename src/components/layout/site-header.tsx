@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 
 const navigation = [
-  { href: "/", label: "Accueil" },
-  { href: "/api/health", label: "Statut" },
+  { href: "#methode", label: "Methode" },
+  { href: "#parcours", label: "Parcours" },
+  { href: "#abonnements", label: "Abonnements" },
+  { href: "#communaute", label: "Communaute" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border bg-white/85 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 md:px-8">
+    <header className="sticky top-0 z-30 border-b border-white/70 bg-white/86 backdrop-blur-xl">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-col gap-3 px-6 py-3 md:flex-row md:items-center md:justify-between md:px-8">
         <Link className="flex items-center gap-3" href="/">
           <Image
             alt=""
@@ -23,16 +26,29 @@ export function SiteHeader() {
             AddictLess
           </span>
         </Link>
-        <nav aria-label="Navigation principale" className="flex items-center gap-1">
+        <nav
+          aria-label="Navigation principale"
+          className="flex max-w-full flex-wrap items-center gap-1"
+        >
           {navigation.map((item) => (
             <Link
-              className="rounded-md px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-mist hover:text-ink-950"
+              className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-mist hover:text-ink-950"
               href={item.href}
               key={item.href}
             >
               {item.label}
             </Link>
           ))}
+          <Link
+            className={buttonStyles({
+              className: "ml-1 hidden md:inline-flex",
+              size: "sm",
+              variant: "primary",
+            })}
+            href="#communaute"
+          >
+            Rejoindre
+          </Link>
         </nav>
       </div>
     </header>
