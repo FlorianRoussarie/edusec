@@ -31,6 +31,9 @@ export function PricingCard({
           ? "border-ink-950 bg-ink-950 text-white shadow-panel"
           : "bg-white/92",
       )}
+      style={
+        highlighted ? { backgroundColor: "#141A25", color: "#fff" } : undefined
+      }
     >
       <CardHeader>
         <Badge

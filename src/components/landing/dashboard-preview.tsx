@@ -4,22 +4,22 @@ import { MetricCard } from "@/components/landing/metric-card";
 
 const floatingCards = [
   {
-    className: "left-0 top-8 lg:-left-10",
+    className: "sm:-translate-y-1",
     label: "jours sans consommation",
     value: "18",
   },
   {
-    className: "right-0 top-2 lg:-right-8",
+    className: "sm:translate-y-3",
     label: "argent economise",
     value: "148 EUR",
   },
   {
-    className: "bottom-8 left-2 lg:-left-8",
+    className: "sm:translate-y-1",
     label: "envies surmontees",
     value: "42",
   },
   {
-    className: "bottom-0 right-3 lg:-right-6",
+    className: "sm:-translate-y-2",
     label: "badge debloque",
     value: "Calme +",
   },
@@ -27,7 +27,7 @@ const floatingCards = [
 
 export function DashboardPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-xl">
+    <div className="relative mx-auto w-full min-w-0 max-w-xl">
       <div className="animate-float rounded-lg border border-white/70 bg-white/80 p-4 shadow-panel backdrop-blur md:p-6">
         <div className="rounded-lg border border-border bg-ink-950 p-5 text-white">
           <div className="flex items-center justify-between gap-4">
@@ -82,10 +82,10 @@ export function DashboardPreview() {
           </div>
         </div>
       </div>
-      <div className="pointer-events-none mt-4 grid gap-3 sm:grid-cols-2 lg:mt-0">
+      <div className="pointer-events-none mt-5 grid gap-3 sm:grid-cols-2">
         {floatingCards.map((card) => (
           <MetricCard
-            className={`lg:absolute lg:w-44 ${card.className}`}
+            className={`transition-transform duration-300 ${card.className}`}
             key={card.label}
             label={card.label}
             value={card.value}

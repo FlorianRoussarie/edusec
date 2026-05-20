@@ -155,12 +155,19 @@ const faqs = [
 export default function Home() {
   return (
     <main className="flex-1 overflow-hidden">
-      <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl gap-14 px-6 py-12 md:grid-cols-[1fr_0.95fr] md:items-center md:px-8 lg:py-20">
-        <div className="animate-fade-up space-y-8">
+      <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl gap-14 px-6 py-12 md:grid-cols-[1fr_0.95fr] md:items-center md:px-8 lg:py-20">
+        <div className="min-w-0 animate-fade-up space-y-8">
           <Badge>Plateforme de soutien et de progression</Badge>
           <div className="space-y-5">
-            <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] tracking-normal text-ink-950 sm:text-6xl lg:text-7xl">
-              Arrête tes addictions avec une communauté qui te soutient vraiment.
+            <h1
+              aria-label="Arrête tes addictions avec une communauté qui te soutient vraiment."
+              className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-normal text-ink-950 sm:text-6xl lg:text-7xl"
+            >
+              <span className="block">Arrête tes </span>
+              <span className="block">addictions avec </span>
+              <span className="block">une communauté </span>
+              <span className="block">qui te soutient </span>
+              <span className="block">vraiment.</span>
             </h1>
             <p className="max-w-2xl text-lg leading-8 text-ink-700 sm:text-xl">
               AddictLess t&apos;aide a suivre tes jours sans consommation, comprendre
@@ -193,7 +200,7 @@ export default function Home() {
       </section>
 
       <section className="border-y border-border bg-white/78 py-14" id="chiffres">
-        <div className="mx-auto grid w-full max-w-7xl gap-5 px-6 md:grid-cols-4 md:px-8">
+        <div className="mx-auto grid max-w-7xl gap-5 px-6 md:grid-cols-4 md:px-8">
           {keyNumbers.map((item) => (
             <MetricCard key={item.label} label={item.label} value={item.value} />
           ))}
@@ -201,7 +208,7 @@ export default function Home() {
       </section>
 
       <section
-        className="mx-auto w-full max-w-7xl px-6 py-20 md:px-8"
+        className="mx-auto max-w-7xl px-6 py-20 md:px-8"
         id="fonctionnalites"
       >
         <div className="mb-10 max-w-3xl">
@@ -223,7 +230,7 @@ export default function Home() {
       </section>
 
       <section className="bg-white/76 py-20" id="comment-ca-marche">
-        <div className="mx-auto w-full max-w-7xl px-6 md:px-8">
+        <div className="mx-auto max-w-7xl px-6 md:px-8">
           <SectionHeading
             align="center"
             description="L'objectif est de rendre les prochaines minutes plus simples, puis de transformer ces minutes en progression visible."
@@ -250,7 +257,7 @@ export default function Home() {
       </section>
 
       <section
-        className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-20 md:grid-cols-[0.95fr_1.05fr] md:items-center md:px-8"
+        className="mx-auto grid max-w-7xl gap-8 px-6 py-20 md:grid-cols-[0.95fr_1.05fr] md:items-center md:px-8"
         id="communaute"
       >
         <SectionHeading
@@ -276,7 +283,7 @@ export default function Home() {
       </section>
 
       <section className="bg-ink-950 py-20 text-white" id="professionnels">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 md:grid-cols-[1fr_1fr] md:items-center md:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-[1fr_1fr] md:items-center md:px-8">
           <div className="space-y-5">
             <Badge className="border-white/15 bg-white/10 text-white">
               Professionnels
@@ -313,7 +320,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-6 py-20 md:px-8" id="abonnements">
+      <section className="mx-auto max-w-7xl px-6 py-20 md:px-8" id="abonnements">
         <SectionHeading
           align="center"
           description="Des offres simples pour commencer sans friction, puis ajouter plus de suivi ou d'accompagnement quand le besoin apparait."
@@ -337,7 +344,7 @@ export default function Home() {
       </section>
 
       <section className="bg-white/78 py-20" id="faq">
-        <div className="mx-auto w-full max-w-5xl px-6 md:px-8">
+        <div className="mx-auto max-w-5xl px-6 md:px-8">
           <SectionHeading
             align="center"
             description="Les premieres questions importantes avant de rejoindre AddictLess."
@@ -356,7 +363,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-6 py-20 md:px-8" id="newsletter">
+      <section className="mx-auto max-w-7xl px-6 py-20 md:px-8" id="newsletter">
         <div className="grid gap-8 rounded-lg border border-border bg-white/90 p-6 shadow-panel md:grid-cols-[1fr_0.9fr] md:items-center md:p-8">
           <div className="space-y-4">
             <Badge>Newsletter</Badge>
