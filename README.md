@@ -54,12 +54,20 @@ L'application demarre par defaut sur [http://localhost:3000](http://localhost:30
 ## Prisma
 
 ```bash
+npm run prisma:validate
 npm run prisma:generate
-npm run prisma:migrate
+npm run prisma:migrate -- --name init
+npm run prisma:deploy
+npm run db:push
+npm run db:seed
 npm run prisma:studio
 ```
 
-Le schema Prisma est volontairement minimal pour cette premiere etape. Les modeles metier seront ajoutes au moment de definir les parcours utilisateur.
+En developpement, `prisma:migrate` cree une migration locale a partir de `prisma/schema.prisma`.
+
+Sur un VPS Oracle Cloud, utiliser plutot `npm run prisma:deploy` apres avoir configure `DATABASE_URL` vers la base MySQL de production.
+
+`npm run db:seed` insere un jeu de donnees de test realiste pour valider les parcours principaux.
 
 ## Build production
 

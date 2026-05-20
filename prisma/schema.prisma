@@ -7,4 +7,393 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Domain models will be added when the first product workflows are defined.
+enum UserRole {
+  USER
+  PROFESSIONAL
+  ADMIN
+}
+
+enum UserAddictionStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  RELAPSED
+}
+
+enum CravingResult {
+  PENDING
+  RESISTED
+  CONSUMED
+  AVOIDED
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum BadgeCategory {
+  STREAK
+  COMMUNITY
+  JOURNAL
+  GOAL
+}
+
+enum PostStatus {
+  PUBLISHED
+  HIDDEN
+  DELETED
+}
+
+enum CommentStatus {
+  PUBLISHED
+  HIDDEN
+  DELETED
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  MEDICAL_ADVICE
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+enum ProfessionalVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum MessageStatus {
+  SENT
+  READ
+  ARCHIVED
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique @db.VarChar(191)
+  username        String?   @unique @db.VarChar(80)
+  passwordHash    String?   @db.VarChar(255)
+  name            String    @db.VarChar(120)
+  avatarUrl       String?   @db.VarChar(500)
+  bio             String?   @db.Text
+  role            UserRole  @default(USER)
+  isEmailVerified Boolean   @default(false)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  addictions          UserAddiction[]
+  cravings            Craving[]
+  journalEntries      JournalEntry[]
+  goals               Goal[]
+  badges              UserBadge[]
+  posts               Post[]          @relation("UserPosts")
+  comments            Comment[]       @relation("UserComments")
+  likes               Like[]
+  reportsFiled        Report[]        @relation("ReportsFiled")
+  reportsReceived     Report[]        @relation("ReportsReceived")
+  reportsReviewed     Report[]        @relation("ReportsReviewed")
+  professionalProfile Professional?
+  sentMessages        Message[]       @relation("SentMessages")
+  receivedMessages    Message[]       @relation("ReceivedMessages")
+  articles            Article[]       @relation("ArticleAuthor")
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Addiction {
+  id          String   @id @default(cuid())
+  name        String   @unique @db.VarChar(120)
+  slug        String   @unique @db.VarChar(191)
+  description String?  @db.Text
+  icon        String?  @db.VarChar(80)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users    UserAddiction[]
+  articles Article[]
+
+  @@index([isActive])
+}
+
+model UserAddiction {
+  id                           String              @id @default(cuid())
+  userId                       String
+  addictionId                  String
+  startDate                    DateTime
+  averageConsumptionBeforeQuit Decimal?            @db.Decimal(10, 2)
+  consumptionUnit              String?             @db.VarChar(80)
+  pricePerUnit                 Decimal?            @db.Decimal(10, 2)
+  currency                     String              @default("EUR") @db.VarChar(3)
+  currentStreak                Int                 @default(0)
+  bestStreak                   Int                 @default(0)
+  status                       UserAddictionStatus @default(ACTIVE)
+  createdAt                    DateTime            @default(now())
+  updatedAt                    DateTime            @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  addiction      Addiction      @relation(fields: [addictionId], references: [id], onDelete: Restrict)
+  cravings       Craving[]
+  journalEntries JournalEntry[]
+  goals          Goal[]
+
+  @@unique([userId, addictionId])
+  @@index([addictionId])
+  @@index([userId, status])
+  @@index([startDate])
+}
+
+model Craving {
+  id              String        @id @default(cuid())
+  userId          String
+  userAddictionId String
+  intensity       Int
+  emotion         String        @db.VarChar(120)
+  location        String?       @db.VarChar(180)
+  note            String?       @db.Text
+  result          CravingResult @default(PENDING)
+  occurredAt      DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAddiction UserAddiction @relation(fields: [userAddictionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+  @@index([userAddictionId, occurredAt])
+  @@index([result])
+}
+
+model JournalEntry {
+  id              String   @id @default(cuid())
+  userId          String
+  userAddictionId String?
+  title           String?  @db.VarChar(160)
+  content         String   @db.Text
+  mood            Int?
+  energy          Int?
+  isPrivate       Boolean  @default(true)
+  entryDate       DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAddiction UserAddiction? @relation(fields: [userAddictionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, entryDate])
+  @@index([userAddictionId, entryDate])
+}
+
+model Goal {
+  id              String     @id @default(cuid())
+  userId          String
+  userAddictionId String?
+  title           String     @db.VarChar(160)
+  description     String?    @db.Text
+  targetValue     Int?
+  targetUnit      String?    @db.VarChar(60)
+  targetDate      DateTime?
+  status          GoalStatus @default(ACTIVE)
+  completedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAddiction UserAddiction? @relation(fields: [userAddictionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([userAddictionId, status])
+  @@index([targetDate])
+}
+
+model Badge {
+  id          String        @id @default(cuid())
+  name        String        @unique @db.VarChar(120)
+  slug        String        @unique @db.VarChar(191)
+  description String        @db.Text
+  icon        String?       @db.VarChar(80)
+  category    BadgeCategory
+  points      Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  users UserBadge[]
+
+  @@index([category])
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+  metadata Json?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@index([badgeId])
+  @@index([earnedAt])
+}
+
+model Post {
+  id        String     @id @default(cuid())
+  authorId  String
+  title     String     @db.VarChar(180)
+  content   String     @db.Text
+  status    PostStatus @default(PUBLISHED)
+  isPinned  Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  author   User      @relation("UserPosts", fields: [authorId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  likes    Like[]
+  reports  Report[]
+
+  @@index([authorId, createdAt])
+  @@index([status, createdAt])
+  @@index([isPinned])
+}
+
+model Comment {
+  id        String        @id @default(cuid())
+  postId    String
+  authorId  String
+  parentId  String?
+  content   String        @db.Text
+  status    CommentStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User      @relation("UserComments", fields: [authorId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
+  replies Comment[] @relation("CommentReplies")
+  reports Report[]
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+  @@index([parentId])
+  @@index([status])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId])
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  reporterId     String
+  reportedUserId String?
+  postId         String?
+  commentId      String?
+  reviewedById   String?
+  reason         ReportReason
+  details        String?      @db.Text
+  status         ReportStatus @default(PENDING)
+  reviewedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  reporter     User     @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser User?    @relation("ReportsReceived", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  reviewer     User?    @relation("ReportsReviewed", fields: [reviewedById], references: [id], onDelete: SetNull)
+  post         Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  comment      Comment? @relation(fields: [commentId], references: [id], onDelete: SetNull)
+
+  @@index([reporterId, createdAt])
+  @@index([reportedUserId])
+  @@index([postId])
+  @@index([commentId])
+  @@index([reviewedById])
+  @@index([status, createdAt])
+}
+
+model Professional {
+  id                 String                         @id @default(cuid())
+  userId             String                         @unique
+  displayName        String                         @db.VarChar(160)
+  specialty          String                         @db.VarChar(160)
+  bio                String?                        @db.Text
+  licenseNumber      String?                        @unique @db.VarChar(120)
+  contactEmail       String?                        @db.VarChar(191)
+  websiteUrl         String?                        @db.VarChar(500)
+  verificationStatus ProfessionalVerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  createdAt          DateTime                       @default(now())
+  updatedAt          DateTime                       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([verificationStatus])
+  @@index([specialty])
+}
+
+model Message {
+  id         String        @id @default(cuid())
+  senderId   String
+  receiverId String
+  content    String        @db.Text
+  status     MessageStatus @default(SENT)
+  readAt     DateTime?
+  createdAt  DateTime      @default(now())
+
+  sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, createdAt])
+  @@index([receiverId, createdAt])
+  @@index([status])
+}
+
+model Article {
+  id            String        @id @default(cuid())
+  authorId      String?
+  addictionId   String?
+  title         String        @db.VarChar(180)
+  slug          String        @unique @db.VarChar(191)
+  excerpt       String?       @db.VarChar(320)
+  content       String        @db.Text
+  coverImageUrl String?       @db.VarChar(500)
+  status        ArticleStatus @default(DRAFT)
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  author    User?      @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  addiction Addiction? @relation(fields: [addictionId], references: [id], onDelete: SetNull)
+
+  @@index([authorId])
+  @@index([addictionId])
+  @@index([status, publishedAt])
+}
