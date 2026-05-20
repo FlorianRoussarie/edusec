@@ -35,6 +35,9 @@ Configurer la variable `DATABASE_URL` :
 
 ```bash
 DATABASE_URL="mysql://addictless_user:password@127.0.0.1:3306/addictless"
+AUTH_SECRET="change-me-with-a-random-32-byte-secret"
+AUTH_COOKIE_NAME="addictless_session"
+APP_URL="https://votre-domaine.tld"
 ```
 
 Generer le client Prisma :
@@ -68,6 +71,30 @@ En developpement, `prisma:migrate` cree une migration locale a partir de `prisma
 Sur un VPS Oracle Cloud, utiliser plutot `npm run prisma:deploy` apres avoir configure `DATABASE_URL` vers la base MySQL de production.
 
 `npm run db:seed` insere un jeu de donnees de test realiste pour valider les parcours principaux.
+
+Comptes de test crees par le seed :
+
+```text
+alice.martin@example.com / Password123!       role USER
+mehdi.bernard@example.com / Password123!      role USER
+clara.nguyen@example.com / Password123!       role PROFESSIONAL
+admin@addictless.test / Password123!          role ADMIN
+```
+
+## Authentification
+
+L'authentification utilise :
+
+- un mot de passe hashe avec bcrypt
+- un cookie de session HTTP-only signe avec `AUTH_SECRET`
+- une redirection automatique par role apres connexion
+- un middleware Next.js pour proteger `/dashboard`, `/pro/dashboard` et `/admin/dashboard`
+
+En production sur VPS, definir un `AUTH_SECRET` long et aleatoire dans les variables d'environnement, activer HTTPS via Nginx, puis lancer les migrations avec :
+
+```bash
+npm run prisma:deploy
+```
 
 ## Build production
 

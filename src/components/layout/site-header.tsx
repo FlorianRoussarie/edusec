@@ -40,6 +40,22 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-mist hover:text-ink-950 md:hidden"
+            href="/login"
+          >
+            Connexion
+          </Link>
+          <Link
+            className={buttonStyles({
+              className: "ml-1 hidden md:inline-flex",
+              size: "sm",
+              variant: "secondary",
+            })}
+            href="/login"
+          >
+            Connexion
+          </Link>
+          <Link
             className={buttonStyles({
               className: "ml-1 hidden md:inline-flex",
               size: "sm",

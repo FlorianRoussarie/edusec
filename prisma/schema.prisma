@@ -104,16 +104,17 @@ model User {
   journalEntries      JournalEntry[]
   goals               Goal[]
   badges              UserBadge[]
-  posts               Post[]          @relation("UserPosts")
-  comments            Comment[]       @relation("UserComments")
+  posts               Post[]               @relation("UserPosts")
+  comments            Comment[]            @relation("UserComments")
   likes               Like[]
-  reportsFiled        Report[]        @relation("ReportsFiled")
-  reportsReceived     Report[]        @relation("ReportsReceived")
-  reportsReviewed     Report[]        @relation("ReportsReviewed")
+  reportsFiled        Report[]             @relation("ReportsFiled")
+  reportsReceived     Report[]             @relation("ReportsReceived")
+  reportsReviewed     Report[]             @relation("ReportsReviewed")
   professionalProfile Professional?
-  sentMessages        Message[]       @relation("SentMessages")
-  receivedMessages    Message[]       @relation("ReceivedMessages")
-  articles            Article[]       @relation("ArticleAuthor")
+  sentMessages        Message[]            @relation("SentMessages")
+  receivedMessages    Message[]            @relation("ReceivedMessages")
+  articles            Article[]            @relation("ArticleAuthor")
+  passwordResetTokens PasswordResetToken[]
 
   @@index([role])
   @@index([createdAt])
@@ -396,4 +397,19 @@ model Article {
   @@index([authorId])
   @@index([addictionId])
   @@index([status, publishedAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(191)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([usedAt])
 }

@@ -12,6 +12,7 @@ import {
   UserAddictionStatus,
   UserRole,
 } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -21,6 +22,7 @@ const daysAgo = (days: number) => new Date(now.getTime() - days * day);
 const daysFromNow = (days: number) => new Date(now.getTime() + days * day);
 
 async function cleanDatabase() {
+  await prisma.passwordResetToken.deleteMany();
   await prisma.message.deleteMany();
   await prisma.report.deleteMany();
   await prisma.like.deleteMany();
@@ -40,6 +42,8 @@ async function cleanDatabase() {
 
 async function main() {
   await cleanDatabase();
+
+  const passwordHash = await bcrypt.hash("Password123!", 12);
 
   const tobacco = await prisma.addiction.create({
     data: {
@@ -75,7 +79,7 @@ async function main() {
     data: {
       email: "alice.martin@example.com",
       username: "alice-m",
-      passwordHash: "seed-password-hash",
+      passwordHash,
       name: "Alice Martin",
       bio: "En arret du tabac depuis quelques jours, motivee par les petites victoires.",
       role: UserRole.USER,
@@ -88,7 +92,7 @@ async function main() {
     data: {
       email: "mehdi.bernard@example.com",
       username: "mehdi-b",
-      passwordHash: "seed-password-hash",
+      passwordHash,
       name: "Mehdi Bernard",
       bio: "Cherche un cadre simple pour tenir apres les repas et le soir.",
       role: UserRole.USER,
@@ -101,7 +105,7 @@ async function main() {
     data: {
       email: "clara.nguyen@example.com",
       username: "clara-nguyen",
-      passwordHash: "seed-password-hash",
+      passwordHash,
       name: "Clara Nguyen",
       role: UserRole.PROFESSIONAL,
       isEmailVerified: true,
@@ -113,7 +117,7 @@ async function main() {
     data: {
       email: "admin@addictless.test",
       username: "admin",
-      passwordHash: "seed-password-hash",
+      passwordHash,
       name: "Admin AddictLess",
       role: UserRole.ADMIN,
       isEmailVerified: true,
