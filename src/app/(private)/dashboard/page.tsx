@@ -1,7 +1,15 @@
-import { CravingResult, GoalStatus, PostStatus, UserAddictionStatus } from "@prisma/client";
+import {
+  CravingResult,
+  GoalStatus,
+  PostStatus,
+  UserAddictionStatus,
+} from "@prisma/client";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { DashboardSection, DashboardEmptyState } from "@/components/dashboard/dashboard-section";
+import {
+  DashboardEmptyState,
+  DashboardSection,
+} from "@/components/dashboard/dashboard-section";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { DashboardStatCard } from "@/components/dashboard/dashboard-stat-card";
 import { QuickActionGrid } from "@/components/dashboard/quick-action-grid";
@@ -33,18 +41,18 @@ const cravingResultLabels: Record<CravingResult, string> = {
 const quickActions = [
   {
     description: "Note l'intensite, le lieu et ce que tu ressens maintenant.",
-    href: "#envies-recentes",
+    href: "/dashboard/envies/nouvelle",
     label: "Déclarer une envie",
     primary: true,
   },
   {
     description: "Garde une trace sans culpabilite pour comprendre le contexte.",
-    href: "#envies-recentes",
+    href: "/dashboard/envies/nouvelle?result=consumed",
     label: "J’ai consommé",
   },
   {
     description: "Transforme une victoire courte en progression visible.",
-    href: "#objectif-du-jour",
+    href: "/dashboard/envies/nouvelle?result=resisted",
     label: "J’ai résisté",
   },
   {
@@ -54,7 +62,7 @@ const quickActions = [
   },
   {
     description: "Reviens vers la communaute quand la motivation baisse.",
-    href: "#communaute",
+    href: "/dashboard/envies/nouvelle?result=help",
     label: "Demander du soutien",
   },
   {
@@ -64,8 +72,17 @@ const quickActions = [
   },
 ];
 
-export default async function DashboardPage() {
+type DashboardPageProps = {
+  searchParams?: Promise<{
+    craving?: string;
+  }>;
+};
+
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
   const user = await requireAuth(["USER"]);
+  const params = searchParams ? await searchParams : {};
 
   if (!user.onboardingCompletedAt) {
     redirect("/onboarding");
@@ -177,7 +194,10 @@ export default async function DashboardPage() {
   const avoidedConsumptions = Math.round(daysWithoutConsumption * averageConsumption);
   const moneySaved = avoidedConsumptions * pricePerUnit;
   const currentStreak = daysWithoutConsumption;
-  const bestStreak = Math.max(primaryUserAddiction?.bestStreak ?? 0, currentStreak);
+  const bestStreak = Math.max(
+    primaryUserAddiction?.bestStreak ?? 0,
+    currentStreak,
+  );
   const resistedCravings = recentCravings.filter(
     (craving) =>
       craving.result === CravingResult.RESISTED ||
@@ -199,6 +219,12 @@ export default async function DashboardPage() {
       title="Dashboard AddictLess"
     >
       <div className="space-y-8">
+        {params.craving ? (
+          <div className="rounded-lg border border-brand/20 bg-brand/10 p-4 text-sm leading-6 text-brand">
+            {getCravingConfirmation(params.craving)}
+          </div>
+        ) : null}
+
         <section
           className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
           id="statistiques"
@@ -472,4 +498,16 @@ function buildMotivationMessage({
   }
 
   return `Ton parcours ${addictionName.toLowerCase()} commence maintenant. Un prochain bon choix suffit pour avancer.`;
+}
+
+function getCravingConfirmation(result: string) {
+  if (result === "consumed") {
+    return "Rechute enregistree. Le dashboard est mis a jour sans jugement : on comprend, puis on repart.";
+  }
+
+  if (result === "ask_help") {
+    return "Demande d'aide enregistree. Tu as choisi de ne pas rester seul avec cette envie, c'est deja une action forte.";
+  }
+
+  return "Envie enregistree. Chaque resistance devient une donnee utile et une victoire visible.";
 }
