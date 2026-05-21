@@ -70,6 +70,7 @@ export async function registerAction(
         email: true,
         id: true,
         name: true,
+        onboardingCompletedAt: true,
         role: true,
       },
     });
@@ -94,7 +95,7 @@ export async function registerAction(
   }
 
   await createAuthSession(user);
-  redirect(getRoleRedirect(user.role));
+  redirect(getPostAuthRedirect(user));
 }
 
 export async function loginAction(
@@ -121,6 +122,7 @@ export async function loginAction(
       email: true,
       id: true,
       name: true,
+      onboardingCompletedAt: true,
       passwordHash: true,
       role: true,
     },
@@ -159,11 +161,7 @@ export async function loginAction(
 
   await createAuthSession(user);
 
-  if (isSafeNextPath(parsed.data.next)) {
-    redirect(parsed.data.next);
-  }
-
-  redirect(getRoleRedirect(user.role));
+  redirect(getPostAuthRedirect(user, parsed.data.next));
 }
 
 export async function forgotPasswordAction(
@@ -245,6 +243,7 @@ export async function resetPasswordAction(
           email: true,
           id: true,
           name: true,
+          onboardingCompletedAt: true,
           role: true,
         },
       },
@@ -276,6 +275,7 @@ export async function resetPasswordAction(
         email: true,
         id: true,
         name: true,
+        onboardingCompletedAt: true,
         role: true,
       },
       where: {
@@ -306,10 +306,30 @@ export async function resetPasswordAction(
   });
 
   await createAuthSession(user);
-  redirect(getRoleRedirect(user.role));
+  redirect(getPostAuthRedirect(user));
 }
 
 export async function logoutAction() {
   await clearAuthSession();
   redirect("/login");
+}
+
+type PostAuthRedirectUser = {
+  onboardingCompletedAt: Date | null;
+  role: UserRole;
+};
+
+function getPostAuthRedirect(
+  user: PostAuthRedirectUser,
+  nextPath?: string | null,
+) {
+  if (user.role === UserRole.USER && !user.onboardingCompletedAt) {
+    return "/onboarding";
+  }
+
+  if (isSafeNextPath(nextPath)) {
+    return nextPath;
+  }
+
+  return getRoleRedirect(user.role);
 }

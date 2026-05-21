@@ -54,6 +54,7 @@ export const config = {
     "/register",
     "/forgot-password",
     "/dashboard/:path*",
+    "/onboarding/:path*",
     "/admin/:path*",
     "/pro/:path*",
   ],

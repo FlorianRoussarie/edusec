@@ -20,6 +20,12 @@ enum UserAddictionStatus {
   RELAPSED
 }
 
+enum RecoveryGoal {
+  QUIT_TOTAL
+  REDUCE_PROGRESSIVELY
+  TRACK_ONLY
+}
+
 enum CravingResult {
   PENDING
   RESISTED
@@ -95,6 +101,7 @@ model User {
   bio             String?   @db.Text
   role            UserRole  @default(USER)
   isEmailVerified Boolean   @default(false)
+  onboardingCompletedAt DateTime?
   lastLoginAt     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -117,6 +124,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
 
   @@index([role])
+  @@index([role, onboardingCompletedAt])
   @@index([createdAt])
 }
 
@@ -141,10 +149,13 @@ model UserAddiction {
   userId                       String
   addictionId                  String
   startDate                    DateTime
+  goal                         RecoveryGoal        @default(QUIT_TOTAL)
   averageConsumptionBeforeQuit Decimal?            @db.Decimal(10, 2)
   consumptionUnit              String?             @db.VarChar(80)
   pricePerUnit                 Decimal?            @db.Decimal(10, 2)
   currency                     String              @default("EUR") @db.VarChar(3)
+  dependencyLevel              Int?
+  difficultMoments             Json?
   currentStreak                Int                 @default(0)
   bestStreak                   Int                 @default(0)
   status                       UserAddictionStatus @default(ACTIVE)
@@ -160,6 +171,7 @@ model UserAddiction {
   @@unique([userId, addictionId])
   @@index([addictionId])
   @@index([userId, status])
+  @@index([userId, goal])
   @@index([startDate])
 }
 

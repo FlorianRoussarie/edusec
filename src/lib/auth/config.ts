@@ -31,6 +31,8 @@ export function isProtectedPath(pathname: string) {
   return (
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/") ||
+    pathname === "/onboarding" ||
+    pathname.startsWith("/onboarding/") ||
     pathname === "/admin/dashboard" ||
     pathname.startsWith("/admin/") ||
     pathname === "/pro/dashboard" ||
@@ -48,6 +50,10 @@ export function canAccessPath(role: AuthRole, pathname: string) {
   }
 
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+    return role === "USER";
+  }
+
+  if (pathname === "/onboarding" || pathname.startsWith("/onboarding/")) {
     return role === "USER";
   }
 

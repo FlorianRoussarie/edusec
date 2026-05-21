@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { requireAuth } from "@/lib/auth/session";
 
@@ -8,6 +9,10 @@ export const metadata: Metadata = {
 
 export default async function DashboardPage() {
   const user = await requireAuth(["USER"]);
+
+  if (!user.onboardingCompletedAt) {
+    redirect("/onboarding");
+  }
 
   return (
     <DashboardShell

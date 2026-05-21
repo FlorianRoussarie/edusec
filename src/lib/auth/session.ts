@@ -69,6 +69,7 @@ export async function getCurrentUser() {
       email: true,
       id: true,
       name: true,
+      onboardingCompletedAt: true,
       role: true,
     },
     where: {

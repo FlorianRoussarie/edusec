@@ -8,6 +8,7 @@ import {
   Prisma,
   PrismaClient,
   ProfessionalVerificationStatus,
+  RecoveryGoal,
   ReportReason,
   UserAddictionStatus,
   UserRole,
@@ -75,6 +76,35 @@ async function main() {
     },
   });
 
+  await prisma.addiction.createMany({
+    data: [
+      {
+        name: "Vape",
+        slug: "vape",
+        icon: "cloud",
+        description: "Parcours pour suivre ou reduire la vape.",
+      },
+      {
+        name: "Ecrans",
+        slug: "ecrans",
+        icon: "monitor",
+        description: "Parcours pour reprendre la main sur le temps d'ecran.",
+      },
+      {
+        name: "Jeux d'argent",
+        slug: "jeux-argent",
+        icon: "badge-euro",
+        description: "Parcours pour suivre les envies liees aux jeux d'argent.",
+      },
+      {
+        name: "Autre",
+        slug: "autre",
+        icon: "sparkle",
+        description: "Parcours adaptable pour une autre addiction.",
+      },
+    ],
+  });
+
   const alice = await prisma.user.create({
     data: {
       email: "alice.martin@example.com",
@@ -84,6 +114,7 @@ async function main() {
       bio: "En arret du tabac depuis quelques jours, motivee par les petites victoires.",
       role: UserRole.USER,
       isEmailVerified: true,
+      onboardingCompletedAt: daysAgo(8),
       lastLoginAt: daysAgo(1),
     },
   });
@@ -97,6 +128,7 @@ async function main() {
       bio: "Cherche un cadre simple pour tenir apres les repas et le soir.",
       role: UserRole.USER,
       isEmailVerified: true,
+      onboardingCompletedAt: daysAgo(3),
       lastLoginAt: daysAgo(2),
     },
   });
@@ -143,9 +175,12 @@ async function main() {
       userId: alice.id,
       addictionId: tobacco.id,
       startDate: daysAgo(8),
+      goal: RecoveryGoal.QUIT_TOTAL,
       averageConsumptionBeforeQuit: new Prisma.Decimal("15"),
       consumptionUnit: "cigarettes/jour",
       pricePerUnit: new Prisma.Decimal("0.55"),
+      dependencyLevel: 7,
+      difficultMoments: ["pause cafe", "stress", "apres le repas"],
       currentStreak: 8,
       bestStreak: 8,
       status: UserAddictionStatus.ACTIVE,
@@ -157,9 +192,12 @@ async function main() {
       userId: mehdi.id,
       addictionId: tobacco.id,
       startDate: daysAgo(3),
+      goal: RecoveryGoal.REDUCE_PROGRESSIVELY,
       averageConsumptionBeforeQuit: new Prisma.Decimal("8"),
       consumptionUnit: "cigarettes/jour",
       pricePerUnit: new Prisma.Decimal("0.60"),
+      dependencyLevel: 6,
+      difficultMoments: ["apres le diner", "fatigue", "soir"],
       currentStreak: 3,
       bestStreak: 5,
       status: UserAddictionStatus.ACTIVE,
@@ -171,9 +209,12 @@ async function main() {
       userId: mehdi.id,
       addictionId: sugar.id,
       startDate: daysAgo(14),
+      goal: RecoveryGoal.TRACK_ONLY,
       averageConsumptionBeforeQuit: new Prisma.Decimal("2"),
       consumptionUnit: "snacks/jour",
       pricePerUnit: new Prisma.Decimal("1.80"),
+      dependencyLevel: 4,
+      difficultMoments: ["fin d'apres-midi", "ennui"],
       currentStreak: 6,
       bestStreak: 9,
       status: UserAddictionStatus.PAUSED,
