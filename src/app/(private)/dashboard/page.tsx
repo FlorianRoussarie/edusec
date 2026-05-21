@@ -67,7 +67,7 @@ const quickActions = [
   },
   {
     description: "Consulte tes series, economies et consommations evitees.",
-    href: "#statistiques",
+    href: "/dashboard/stats",
     label: "Voir mes statistiques",
   },
 ];
